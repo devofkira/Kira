@@ -1,3 +1,4 @@
+
 -- KIRA UNIVERSAL
 
 local Players = game:GetService("Players")
@@ -5,8 +6,10 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 -- SETTINGS
+
 local flySpeed = 80
 local walkSpeed = 16
 local jumpPower = 50
@@ -39,17 +42,29 @@ end
 
 getCharacter()
 
+-- MOBILE CONTROLS
+
+local mobileControls
+
+pcall(function()
+    local playerModule = require(
+        player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")
+    )
+    mobileControls = playerModule:GetControls()
+end)
+
 -- GUI
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "KiraGUI"
 gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+gui.DisplayOrder = 20
+gui.Parent = playerGui
 
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.fromOffset(200, 410)
-main.Position = UDim2.new(0.65, 0, 0.5, 0)
-main.AnchorPoint = Vector2.new(0, 0.5)
+main.Size = UDim2.fromOffset(330, 350)
+main.Position = UDim2.new(0.5, -165, 0.5, -175)
 main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 main.BorderSizePixel = 0
 main.Parent = gui
@@ -63,8 +78,9 @@ mainStroke.Color = Color3.fromRGB(65, 65, 65)
 mainStroke.Parent = main
 
 -- HEADER
+
 local header = Instance.new("Frame")
-header.Size = UDim2.new(1, 0, 0, 70)
+header.Size = UDim2.new(1, 0, 0, 65)
 header.BackgroundColor3 = Color3.fromRGB(27, 27, 27)
 header.BorderSizePixel = 0
 header.Parent = main
@@ -75,7 +91,7 @@ headerCorner.Parent = header
 
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -60, 0, 30)
-title.Position = UDim2.fromOffset(16, 9)
+title.Position = UDim2.fromOffset(15, 5)
 title.BackgroundTransparency = 1
 title.Text = "Kira"
 title.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -85,13 +101,13 @@ title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = header
 
 local subtitle = Instance.new("TextLabel")
-subtitle.Size = UDim2.new(1, -25, 0, 24)
-subtitle.Position = UDim2.fromOffset(16, 35)
+subtitle.Size = UDim2.new(1, -25, 0, 22)
+subtitle.Position = UDim2.fromOffset(16, 34)
 subtitle.BackgroundTransparency = 1
 subtitle.Text = "discord.gg/as8nzdjBnH"
 subtitle.TextColor3 = Color3.fromRGB(190, 190, 190)
 subtitle.Font = Enum.Font.GothamMedium
-subtitle.TextSize = 13
+subtitle.TextSize = 12
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.Parent = header
 
@@ -110,9 +126,10 @@ closeCorner.CornerRadius = UDim.new(0, 7)
 closeCorner.Parent = closeButton
 
 -- CONTENT
+
 local content = Instance.new("ScrollingFrame")
-content.Size = UDim2.new(1, -16, 1, -82)
-content.Position = UDim2.fromOffset(8, 76)
+content.Size = UDim2.new(1, -16, 1, -76)
+content.Position = UDim2.fromOffset(8, 70)
 content.BackgroundTransparency = 1
 content.BorderSizePixel = 0
 content.ScrollBarThickness = 3
@@ -121,10 +138,11 @@ content.AutomaticCanvasSize = Enum.AutomaticSize.Y
 content.CanvasSize = UDim2.new(0, 0, 0, 0)
 content.Parent = main
 
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 7)
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.Parent = content
+local grid = Instance.new("UIGridLayout")
+grid.CellSize = UDim2.new(0.5, -5, 0, 76)
+grid.CellPadding = UDim2.fromOffset(7, 7)
+grid.SortOrder = Enum.SortOrder.LayoutOrder
+grid.Parent = content
 
 local padding = Instance.new("UIPadding")
 padding.PaddingTop = UDim.new(0, 3)
@@ -134,6 +152,7 @@ padding.PaddingRight = UDim.new(0, 3)
 padding.Parent = content
 
 -- DRAG
+
 local function makeDraggable(object, dragArea)
     local dragging = false
     local dragStart
@@ -142,6 +161,7 @@ local function makeDraggable(object, dragArea)
     dragArea.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
+
             dragging = true
             dragStart = input.Position
             startPosition = object.Position
@@ -160,6 +180,7 @@ local function makeDraggable(object, dragArea)
             or input.UserInputType == Enum.UserInputType.Touch
         ) then
             local delta = input.Position - dragStart
+
             object.Position = UDim2.new(
                 startPosition.X.Scale,
                 startPosition.X.Offset + delta.X,
@@ -173,6 +194,7 @@ end
 makeDraggable(main, header)
 
 -- MINI BUTTON
+
 local mini = Instance.new("TextButton")
 mini.Name = "KiraMini"
 mini.Size = UDim2.fromOffset(65, 35)
@@ -248,9 +270,10 @@ closeButton.Activated:Connect(function()
 end)
 
 -- SWITCH
+
 local function makeSwitch(name, callback)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -5, 0, 42)
+    row.Size = UDim2.new(1, -5, 0, 76)
     row.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
     row.BorderSizePixel = 0
     row.Parent = content
@@ -260,19 +283,20 @@ local function makeSwitch(name, callback)
     corner.Parent = row
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -65, 1, 0)
-    label.Position = UDim2.fromOffset(12, 0)
+    label.Size = UDim2.new(1, -15, 0, 38)
+    label.Position = UDim2.fromOffset(8, 3)
     label.BackgroundTransparency = 1
     label.Text = name
     label.TextColor3 = Color3.fromRGB(240, 240, 240)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 13
+    label.TextSize = 12
+    label.TextWrapped = true
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = row
 
     local switch = Instance.new("TextButton")
     switch.Size = UDim2.fromOffset(42, 22)
-    switch.Position = UDim2.new(1, -52, 0.5, -11)
+    switch.Position = UDim2.new(0, 8, 1, -29)
     switch.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
     switch.Text = ""
     switch.AutoButtonColor = false
@@ -311,14 +335,10 @@ local function makeSwitch(name, callback)
         update()
         callback(enabled)
     end)
-
-    return function(value)
-        enabled = value
-        update()
-    end
 end
 
--- OPTION WITH SLIDER IN THE SAME BOX
+-- SLIDER
+
 local function makeSliderOption(name, minValue, maxValue, defaultValue, callback)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, -5, 0, 76)
@@ -331,19 +351,19 @@ local function makeSliderOption(name, minValue, maxValue, defaultValue, callback
     corner.Parent = row
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -75, 0, 35)
-    label.Position = UDim2.fromOffset(12, 0)
+    label.Size = UDim2.new(1, -10, 0, 27)
+    label.Position = UDim2.fromOffset(8, 2)
     label.BackgroundTransparency = 1
     label.Text = name
     label.TextColor3 = Color3.fromRGB(240, 240, 240)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 13
+    label.TextSize = 12
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = row
 
     local switch = Instance.new("TextButton")
-    switch.Size = UDim2.fromOffset(42, 22)
-    switch.Position = UDim2.new(1, -52, 0, 7)
+    switch.Size = UDim2.fromOffset(36, 20)
+    switch.Position = UDim2.new(1, -43, 0, 5)
     switch.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
     switch.Text = ""
     switch.AutoButtonColor = false
@@ -353,29 +373,29 @@ local function makeSliderOption(name, minValue, maxValue, defaultValue, callback
     switchCorner.CornerRadius = UDim.new(1, 0)
     switchCorner.Parent = switch
 
-    local knobSwitch = Instance.new("Frame")
-    knobSwitch.Size = UDim2.fromOffset(16, 16)
-    knobSwitch.Position = UDim2.fromOffset(3, 3)
-    knobSwitch.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-    knobSwitch.Parent = switch
+    local switchKnob = Instance.new("Frame")
+    switchKnob.Size = UDim2.fromOffset(14, 14)
+    switchKnob.Position = UDim2.fromOffset(3, 3)
+    switchKnob.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    switchKnob.Parent = switch
 
-    local knobSwitchCorner = Instance.new("UICorner")
-    knobSwitchCorner.CornerRadius = UDim.new(1, 0)
-    knobSwitchCorner.Parent = knobSwitch
+    local switchKnobCorner = Instance.new("UICorner")
+    switchKnobCorner.CornerRadius = UDim.new(1, 0)
+    switchKnobCorner.Parent = switchKnob
 
     local valueLabel = Instance.new("TextLabel")
-    valueLabel.Size = UDim2.fromOffset(45, 18)
-    valueLabel.Position = UDim2.new(1, -53, 0, 39)
+    valueLabel.Size = UDim2.fromOffset(35, 18)
+    valueLabel.Position = UDim2.new(1, -40, 0, 43)
     valueLabel.BackgroundTransparency = 1
     valueLabel.Text = tostring(defaultValue)
     valueLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     valueLabel.Font = Enum.Font.GothamBold
-    valueLabel.TextSize = 12
+    valueLabel.TextSize = 11
     valueLabel.Parent = row
 
     local bar = Instance.new("TextButton")
-    bar.Size = UDim2.new(1, -78, 0, 5)
-    bar.Position = UDim2.fromOffset(12, 46)
+    bar.Size = UDim2.new(1, -53, 0, 6)
+    bar.Position = UDim2.fromOffset(8, 49)
     bar.BackgroundColor3 = Color3.fromRGB(75, 75, 75)
     bar.Text = ""
     bar.AutoButtonColor = false
@@ -398,49 +418,60 @@ local function makeSliderOption(name, minValue, maxValue, defaultValue, callback
     fillCorner.Parent = fill
 
     local knob = Instance.new("Frame")
-    knob.Size = UDim2.fromOffset(13, 13)
+    knob.Size = UDim2.fromOffset(12, 12)
     knob.AnchorPoint = Vector2.new(0.5, 0.5)
     knob.Position = UDim2.new(fill.Size.X.Scale, 0, 0.5, 0)
     knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     knob.Parent = bar
 
-    -- Make the slider handle perfectly round
     local knobCorner = Instance.new("UICorner")
     knobCorner.CornerRadius = UDim.new(1, 0)
     knobCorner.Parent = knob
 
     local enabled = false
+    local currentValue = defaultValue
 
     local function updateSwitch()
         if enabled then
             switch.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
-            knobSwitch.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-            knobSwitch.Position = UDim2.new(1, -19, 0, 3)
+            switchKnob.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+            switchKnob.Position = UDim2.new(1, -17, 0, 3)
         else
             switch.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
-            knobSwitch.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-            knobSwitch.Position = UDim2.fromOffset(3, 3)
+            switchKnob.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            switchKnob.Position = UDim2.fromOffset(3, 3)
         end
     end
 
     local function setValue(value)
-        value = math.clamp(math.floor(value + 0.5), minValue, maxValue)
-        local percent = (value - minValue) / (maxValue - minValue)
+        currentValue = math.clamp(
+            math.floor(value + 0.5),
+            minValue,
+            maxValue
+        )
+
+        local percent = (currentValue - minValue) / (maxValue - minValue)
 
         fill.Size = UDim2.new(percent, 0, 1, 0)
         knob.Position = UDim2.new(percent, 0, 0.5, 0)
-        valueLabel.Text = tostring(value)
-        callback(value, enabled)
+        valueLabel.Text = tostring(currentValue)
+
+        callback(currentValue, enabled)
     end
 
     local dragging = false
 
     local function updateFromInput(input)
+        if bar.AbsoluteSize.X <= 0 then
+            return
+        end
+
         local percent = math.clamp(
             (input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X,
             0,
             1
         )
+
         setValue(minValue + percent * (maxValue - minValue))
     end
 
@@ -471,92 +502,162 @@ local function makeSliderOption(name, minValue, maxValue, defaultValue, callback
     switch.Activated:Connect(function()
         enabled = not enabled
         updateSwitch()
-        callback(nil, enabled)
+        callback(currentValue, enabled)
     end)
 
     setValue(defaultValue)
 end
 
 -- ESP
-local espHighlights = {}
 
-local function removeESP()
-    for _, highlight in pairs(espHighlights) do
-        if highlight then
-            highlight:Destroy()
-        end
-    end
-    table.clear(espHighlights)
+local espObjects = {}
+local espConnections = {}
 
-    for _, targetPlayer in ipairs(Players:GetPlayers()) do
-        if targetPlayer.Character then
-            local head = targetPlayer.Character:FindFirstChild("Head")
-            if head then
-                local oldBillboard = head:FindFirstChild("KiraESPName")
-                if oldBillboard then
-                    oldBillboard:Destroy()
-                end
-            end
+local function removePlayerESP(targetPlayer)
+    local data = espObjects[targetPlayer]
+
+    if data then
+        if data.highlight then
+            data.highlight:Destroy()
         end
+
+        if data.billboard then
+            data.billboard:Destroy()
+        end
+
+        espObjects[targetPlayer] = nil
     end
 end
 
+local function createPlayerESP(targetPlayer)
+    if targetPlayer == player or not espEnabled then
+        return
+    end
+
+    removePlayerESP(targetPlayer)
+
+    local targetCharacter = targetPlayer.Character
+    if not targetCharacter then
+        return
+    end
+
+    local head = targetCharacter:FindFirstChild("Head")
+    if not head then
+        return
+    end
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "KiraESP"
+    highlight.FillColor = Color3.fromRGB(255, 255, 255)
+    highlight.OutlineColor = Color3.fromRGB(180, 180, 180)
+    highlight.FillTransparency = 0.75
+    highlight.Adornee = targetCharacter
+    highlight.Parent = targetCharacter
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "KiraESPName"
+    billboard.Size = UDim2.fromOffset(200, 30)
+    billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = head
+    billboard.Parent = head
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1, 1)
+    text.BackgroundTransparency = 1
+    text.Text = targetPlayer.DisplayName .. " (@" .. targetPlayer.Name .. ")"
+    text.TextColor3 = Color3.fromRGB(255, 255, 255)
+    text.TextStrokeTransparency = 0.3
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 13
+    text.Parent = billboard
+
+    espObjects[targetPlayer] = {
+        highlight = highlight,
+        billboard = billboard
+    }
+end
+
 local function updateESP()
-    removeESP()
+    for targetPlayer in pairs(espObjects) do
+        removePlayerESP(targetPlayer)
+    end
 
     if not espEnabled then
         return
     end
 
     for _, targetPlayer in ipairs(Players:GetPlayers()) do
-        if targetPlayer ~= player and targetPlayer.Character then
-            local targetCharacter = targetPlayer.Character
-
-            local highlight = Instance.new("Highlight")
-            highlight.Name = "KiraESP"
-            highlight.FillColor = Color3.fromRGB(255, 255, 255)
-            highlight.OutlineColor = Color3.fromRGB(180, 180, 180)
-            highlight.FillTransparency = 0.75
-            highlight.Adornee = targetCharacter
-            highlight.Parent = targetCharacter
-
-            table.insert(espHighlights, highlight)
-
-            local head = targetCharacter:FindFirstChild("Head")
-            if head then
-                local billboard = Instance.new("BillboardGui")
-                billboard.Name = "KiraESPName"
-                billboard.Size = UDim2.fromOffset(200, 30)
-                billboard.StudsOffset = Vector3.new(0, 2.5, 0)
-                billboard.AlwaysOnTop = true
-                billboard.Adornee = head
-                billboard.Parent = head
-
-                local text = Instance.new("TextLabel")
-                text.Size = UDim2.fromScale(1, 1)
-                text.BackgroundTransparency = 1
-                text.Text = targetPlayer.DisplayName
-                    .. " (@" .. targetPlayer.Name .. ")"
-                text.TextColor3 = Color3.fromRGB(255, 255, 255)
-                text.TextStrokeTransparency = 0.3
-                text.Font = Enum.Font.GothamBold
-                text.TextSize = 13
-                text.Parent = billboard
-            end
-        end
+        createPlayerESP(targetPlayer)
     end
 end
 
+local function watchPlayer(targetPlayer)
+    if targetPlayer == player then
+        return
+    end
+
+    if espConnections[targetPlayer] then
+        espConnections[targetPlayer]:Disconnect()
+    end
+
+    espConnections[targetPlayer] = targetPlayer.CharacterAdded:Connect(function()
+        task.wait(1)
+
+        if espEnabled then
+            createPlayerESP(targetPlayer)
+        end
+    end)
+
+    if espEnabled then
+        task.defer(createPlayerESP, targetPlayer)
+    end
+end
+
+for _, targetPlayer in ipairs(Players:GetPlayers()) do
+    watchPlayer(targetPlayer)
+end
+
+Players.PlayerAdded:Connect(watchPlayer)
+
+Players.PlayerRemoving:Connect(function(targetPlayer)
+    removePlayerESP(targetPlayer)
+
+    if espConnections[targetPlayer] then
+        espConnections[targetPlayer]:Disconnect()
+        espConnections[targetPlayer] = nil
+    end
+end)
+
 -- NOCLIP
+
+local originalCollisions = {}
+
 local function setNoclip(enabled)
     noclipEnabled = enabled
 
-    if character then
+    if not character then
+        return
+    end
+
+    if enabled then
         for _, part in ipairs(character:GetDescendants()) do
             if part:IsA("BasePart") then
-                part.CanCollide = not enabled
+                if originalCollisions[part] == nil then
+                    originalCollisions[part] = part.CanCollide
+                end
+
+                part.CanCollide = false
             end
         end
+    else
+        for part, oldValue in pairs(originalCollisions) do
+            if part and part.Parent then
+                part.CanCollide = oldValue
+            end
+        end
+
+        table.clear(originalCollisions)
     end
 end
 
@@ -564,6 +665,10 @@ RunService.Stepped:Connect(function()
     if noclipEnabled and character then
         for _, part in ipairs(character:GetDescendants()) do
             if part:IsA("BasePart") then
+                if originalCollisions[part] == nil then
+                    originalCollisions[part] = part.CanCollide
+                end
+
                 part.CanCollide = false
             end
         end
@@ -571,6 +676,7 @@ RunService.Stepped:Connect(function()
 end)
 
 -- FLY
+
 local flyAttachment
 local flyVelocity
 local flyOrientation
@@ -599,23 +705,27 @@ local function stopFly()
         flyAttachment = nil
     end
 
-    if root then
-        root.AssemblyAngularVelocity = Vector3.zero
-    end
+    flyKeys.Space = false
+    flyKeys.LeftControl = false
 
     if humanoid then
         humanoid.PlatformStand = false
         humanoid.AutoRotate = true
         humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
     end
+
+    if root then
+        root.AssemblyAngularVelocity = Vector3.zero
+    end
 end
 
 local function startFly()
+    stopFly()
+
     if not character or not humanoid or not root then
         return
     end
 
-    stopFly()
     flyEnabled = true
 
     humanoid.PlatformStand = true
@@ -626,6 +736,7 @@ local function startFly()
     flyAttachment.Parent = root
 
     flyVelocity = Instance.new("LinearVelocity")
+    flyVelocity.Name = "KiraFlyVelocity"
     flyVelocity.Attachment0 = flyAttachment
     flyVelocity.RelativeTo = Enum.ActuatorRelativeTo.World
     flyVelocity.MaxForce = math.huge
@@ -638,78 +749,91 @@ local function startFly()
     flyOrientation.MaxTorque = math.huge
     flyOrientation.MaxAngularVelocity = 1000
     flyOrientation.Responsiveness = 200
+    flyOrientation.RigidityEnabled = true
     flyOrientation.Parent = root
 
-    flyConnection = RunService.Heartbeat:Connect(function(dt)
+    flyConnection = RunService.Heartbeat:Connect(function()
         if not flyEnabled or not root or not root.Parent then
             return
         end
 
-        local moveDirection = Vector3.zero
-        local cam = workspace.CurrentCamera
-
-        if not cam then
+        local camera = workspace.CurrentCamera
+        if not camera then
             return
         end
 
-        local look = cam.CFrame.LookVector
-        local right = cam.CFrame.RightVector
+        local look = camera.CFrame.LookVector
+        local right = camera.CFrame.RightVector
 
-        if flyKeys.W then moveDirection += look end
-        if flyKeys.S then moveDirection -= look end
-        if flyKeys.D then moveDirection += right end
-        if flyKeys.A then moveDirection -= right end
-        if flyKeys.Space then moveDirection += Vector3.yAxis end
-        if flyKeys.LeftControl then moveDirection -= Vector3.yAxis end
+        local moveDirection = Vector3.zero
 
-        if moveDirection.Magnitude > 0 then
-            moveDirection = moveDirection.Unit
-        end
+        if UserInputService.TouchEnabled then
+            -- MOBILE JOYSTICK
 
-        local desiredVelocity = moveDirection * flySpeed
+            local joystick = Vector3.zero
 
-        if desiredVelocity.Magnitude > 0 then
-            local params = RaycastParams.new()
-            params.FilterType = Enum.RaycastFilterType.Exclude
-            params.FilterDescendantsInstances = {character}
+            if mobileControls then
+                local success, result = pcall(function()
+                    return mobileControls:GetMoveVector()
+                end)
 
-            local distance = math.max(
-                3,
-                desiredVelocity.Magnitude * math.max(dt, 1 / 60) + 2
-            )
-
-            local result = workspace:Raycast(
-                root.Position,
-                desiredVelocity.Unit * distance,
-                params
-            )
-
-            if result then
-                local normal = result.Normal
-                local intoWall = desiredVelocity:Dot(normal)
-
-                if intoWall < 0 then
-                    desiredVelocity = desiredVelocity - normal * intoWall
+                if success and result then
+                    joystick = result
                 end
+            end
+
+            -- Camera-relative movement, including camera pitch.
+            moveDirection += right * joystick.X
+            moveDirection += look * -joystick.Z
+        else
+            -- PC KEYBOARD
+
+            if flyKeys.W then
+                moveDirection += look
+            end
+
+            if flyKeys.S then
+                moveDirection -= look
+            end
+
+            if flyKeys.D then
+                moveDirection += right
+            end
+
+            if flyKeys.A then
+                moveDirection -= right
             end
         end
 
-        flyVelocity.VectorVelocity = desiredVelocity
+        -- Manual vertical controls still work.
 
-        -- Orient the whole character toward the camera direction,
-        -- including looking upward and downward.
+        if flyKeys.Space then
+            moveDirection += Vector3.new(0, 1, 0)
+        end
+
+        if flyKeys.LeftControl then
+            moveDirection -= Vector3.new(0, 1, 0)
+        end
+
+        if moveDirection.Magnitude > 1 then
+            moveDirection = moveDirection.Unit
+        end
+
+        flyVelocity.VectorVelocity = moveDirection * flySpeed
+
+        -- Face camera direction.
+
         if look.Magnitude > 0.01 then
             flyOrientation.CFrame = CFrame.lookAt(
                 Vector3.zero,
                 look.Unit
             )
         end
-
-        root.AssemblyAngularVelocity = Vector3.zero
     end)
 end
 
 -- INFINITE JUMP
+
 UserInputService.JumpRequest:Connect(function()
     if infiniteJumpEnabled and humanoid then
         humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
@@ -717,6 +841,7 @@ UserInputService.JumpRequest:Connect(function()
 end)
 
 -- SPEED SETTINGS
+
 local function applyWalkSpeed()
     if humanoid then
         humanoid.WalkSpeed = walkSpeedEnabled and walkSpeed or 16
@@ -731,11 +856,12 @@ local function applyJumpPower()
 end
 
 -- OPTIONS
+
 makeSwitch("Infinite Jump", function(enabled)
     infiniteJumpEnabled = enabled
 end)
 
-makeSliderOption("Fly", 1, 300, 80, function(value, enabled)
+makeSliderOption("Fly", 1, 300, flySpeed, function(value, enabled)
     if value then
         flySpeed = value
     end
@@ -758,7 +884,7 @@ makeSwitch("ESP", function(enabled)
     updateESP()
 end)
 
-makeSliderOption("Walk Speed", 0, 200, 16, function(value, enabled)
+makeSliderOption("Walk Speed", 0, 200, walkSpeed, function(value, enabled)
     if value then
         walkSpeed = value
     end
@@ -770,7 +896,7 @@ makeSliderOption("Walk Speed", 0, 200, 16, function(value, enabled)
     applyWalkSpeed()
 end)
 
-makeSliderOption("Jump Power", 0, 200, 50, function(value, enabled)
+makeSliderOption("Jump Power", 0, 200, jumpPower, function(value, enabled)
     if value then
         jumpPower = value
     end
@@ -783,9 +909,10 @@ makeSliderOption("Jump Power", 0, 200, 50, function(value, enabled)
 end)
 
 -- COMING SOON
+
 local function makeComingSoon(name)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -5, 0, 42)
+    row.Size = UDim2.new(1, -5, 0, 76)
     row.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
     row.BorderSizePixel = 0
     row.Parent = content
@@ -795,19 +922,20 @@ local function makeComingSoon(name)
     corner.Parent = row
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0.55, 0, 1, 0)
-    label.Position = UDim2.fromOffset(12, 0)
+    label.Size = UDim2.new(1, -12, 0, 30)
+    label.Position = UDim2.fromOffset(8, 5)
     label.BackgroundTransparency = 1
     label.Text = name
     label.TextColor3 = Color3.fromRGB(230, 230, 230)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 13
+    label.TextSize = 12
+    label.TextWrapped = true
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = row
 
     local soon = Instance.new("TextLabel")
-    soon.Size = UDim2.fromOffset(105, 24)
-    soon.Position = UDim2.new(1, -113, 0.5, -12)
+    soon.Size = UDim2.new(1, -16, 0, 22)
+    soon.Position = UDim2.fromOffset(8, 44)
     soon.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
     soon.Text = "COMING SOON"
     soon.TextColor3 = Color3.fromRGB(190, 190, 190)
@@ -825,15 +953,11 @@ makeComingSoon("Touch Fling")
 makeComingSoon("Jerk Tool")
 
 -- KEYBOARD
+
 UserInputService.InputBegan:Connect(function(input, processed)
     if input.KeyCode == Enum.KeyCode.RightShift then
-        if main.Visible then
-            main.Visible = false
-            mini.Visible = true
-        else
-            main.Visible = true
-            mini.Visible = false
-        end
+        main.Visible = not main.Visible
+        mini.Visible = not main.Visible
     end
 
     if processed then
@@ -871,37 +995,35 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
--- PLAYER EVENTS
-Players.PlayerAdded:Connect(function()
-    if espEnabled then
-        task.wait(1)
-        updateESP()
-    end
-end)
-
-Players.PlayerRemoving:Connect(function()
-    if espEnabled then
-        task.wait()
-        updateESP()
-    end
-end)
+-- CHARACTER RESPAWN
 
 player.CharacterAdded:Connect(function(newCharacter)
+    stopFly()
+
     character = newCharacter
     humanoid = newCharacter:WaitForChild("Humanoid")
     root = newCharacter:WaitForChild("HumanoidRootPart")
 
-    stopFly()
+    table.clear(originalCollisions)
+
+    applyWalkSpeed()
+    applyJumpPower()
 
     if noclipEnabled then
         setNoclip(true)
     end
 
-    applyWalkSpeed()
-    applyJumpPower()
-
     if espEnabled then
         task.wait(1)
         updateESP()
     end
 end)
+
+-- INITIALIZE
+
+if humanoid then
+    applyWalkSpeed()
+    applyJumpPower()
+end
+
+print("KIRA loaded successfully!")
